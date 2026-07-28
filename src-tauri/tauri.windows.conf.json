@@ -1,0 +1,19 @@
+{
+  "identifier": "com.local.BongoCatDeskBuddy",
+  "bundle": {
+    "windows": {
+      "digestAlgorithm": "sha256",
+      "nsis": {
+        "languages": [
+          "English",
+          "Vietnamese",
+          "PortugueseBR",
+          "SimpChinese",
+          "TradChinese"
+        ],
+        "installMode": "both",
+        "displayLanguageSelector": true
+      }
+    }
+  }
+}

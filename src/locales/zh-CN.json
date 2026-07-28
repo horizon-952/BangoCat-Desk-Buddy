@@ -1,0 +1,311 @@
+{
+  "pages": {
+    "main": {
+      "hints": {
+        "redrawing": "重绘中...",
+        "switching": "切换中..."
+      }
+    },
+    "preference": {
+      "title": "偏好设置",
+      "cat": {
+        "title": "猫咪设置",
+        "labels": {
+          "modelSettings": "模型设置",
+          "mirrorMode": "镜像模式",
+          "mouseMirror": "鼠标镜像",
+          "ignoreMouse": "忽略鼠标事件",
+          "windowSettings": "窗口设置",
+          "passThrough": "窗口穿透",
+          "alwaysOnTop": "窗口置顶",
+          "keepInScreen": "保持在屏幕内",
+          "windowSize": "窗口尺寸",
+          "windowRadius": "窗口圆角",
+          "opacity": "不透明度",
+          "motionSound": "动作音效",
+          "behavior": "动作与表情",
+          "autoReleaseDelay": "按键自动释放延迟",
+          "hideOnHover": "鼠标移入隐藏",
+          "maxFPS": "最大帧率",
+          "dockEnabled": "桌面边缘停靠",
+          "dockEdge": "停靠位置"
+        },
+        "hints": {
+          "mirrorMode": "启用后，模型将水平镜像翻转。",
+          "mouseMirror": "启用后，鼠标将镜像跟随手部移动。",
+          "ignoreMouse": "启用后，模型将不再响应鼠标事件，适用于键盘模式或手柄模式。",
+          "motionSound": "启用后，模型执行动作时会播放对应音效（如果存在）。",
+          "behavior": "启用后，可以配置和触发模型的动作与表情。",
+          "passThrough": "启用后，窗口不影响对其他应用程序的操作。",
+          "alwaysOnTop": "启用后，窗口始终显示在其他应用程序上方。",
+          "keepInScreen": "启用后，窗口会自动调整位置，防止超出屏幕边界。",
+          "windowSize": "将鼠标移至窗口边缘，或按住 Shift 并右键拖动，也可以调整窗口大小。",
+          "autoReleaseDelay": "由于 Windows 下部分系统级按键无法捕获释放事件，超时后将自动视为已释放。",
+          "hideOnHover": "启用后，鼠标悬停窗口时自动隐藏。可设置延迟时间，0 表示立即隐藏。",
+          "maxFPS": "限制模型渲染的最大帧率，降低帧率可以减少 CPU/GPU 占用。",
+          "dockEnabled": "拖动宠物靠近屏幕边缘时自动吸附。",
+          "dockEdge": "自动选择最近边缘，或固定到指定边缘。"
+        },
+        "dockEdges": {
+          "auto": "自动",
+          "left": "左侧",
+          "right": "右侧",
+          "top": "顶部",
+          "bottom": "底部"
+        },
+        "buttons": {
+          "dockNow": "立即停靠"
+        }
+      },
+      "general": {
+        "title": "通用设置",
+        "labels": {
+          "appSettings": "应用设置",
+          "launchOnStartup": "开机自启动",
+          "showTaskbarIcon": "显示任务栏图标",
+          "showTrayIcon": "显示托盘图标",
+          "appearanceSettings": "外观设置",
+          "themeMode": "主题模式",
+          "language": "语言",
+          "updateSettings": "更新设置",
+          "autoCheckUpdate": "自动检查更新",
+          "permissionsSettings": "权限设置",
+          "inputMonitoringPermission": "输入监控权限",
+          "administratorPermission": "管理员身份"
+        },
+        "options": {
+          "auto": "跟随系统",
+          "lightMode": "亮色模式",
+          "darkMode": "暗色模式"
+        },
+        "hints": {
+          "showTaskbarIcon": "启用后，即可通过 OBS Studio 捕获窗口。",
+          "showTrayIcon": "启用后，在系统托盘中显示应用图标。",
+          "inputMonitoringPermission": "开启输入监控权限，以便接收系统的键盘和鼠标事件来响应你的操作。",
+          "inputMonitoringPermissionGuide": "开启输入监控权限后，应用才能接收系统的键盘和鼠标事件，从而响应你的操作。\n\n操作方式：\n1. 打开「系统设置」→「隐私与安全性」→「输入监控」。\n2. 若列表中已存在 BongoCat，请先选中它，点击「-」按钮将其删除。\n3. 点击「+」按钮，找到并添加 BongoCat 应用。\n4. 重启应用，以确保权限正式生效。",
+          "administratorPermission": "以管理员身份运行应用，可以更稳定地捕获部分系统级按键与输入事件。",
+          "administratorPermissionGuide": "为了能更稳定地捕获部分系统级按键与输入事件，建议以管理员身份运行应用。\n\n操作方式：\n1. 先退出应用。\n2. 在资源管理器中找到应用的 exe 或快捷方式。\n3. 根据需要选择启动方式：\n   • 仅本次：右键并选择「以管理员身份运行」。\n   • 永久默认：右键 → 属性 → 兼容性选项卡 → 勾选「以管理员身份运行此程序」→ 确定。"
+        },
+        "status": {
+          "authorized": "已授权",
+          "adminEnabled": "已启用",
+          "authorize": "去授权",
+          "viewGuide": "查看操作说明"
+        },
+        "buttons": {
+          "openNow": "前往开启",
+          "openLater": "稍后开启",
+          "setLater": "稍后设置",
+          "exitApp": "退出应用"
+        }
+      },
+      "reminder": {
+        "title": "工作提醒",
+        "notificationTitle": "该忙这件事啦",
+        "labels": {
+          "list": "提醒计划",
+          "content": "工作内容",
+          "time": "提醒时间",
+          "repeat": "重复方式"
+        },
+        "repeats": {
+          "once": "仅一次",
+          "daily": "每天",
+          "weekdays": "工作日"
+        },
+        "buttons": {
+          "addReminder": "新增提醒",
+          "editReminder": "编辑提醒",
+          "deleteReminder": "删除提醒",
+          "cancel": "取消",
+          "save": "保存"
+        },
+        "hints": {
+          "empty": "还没有工作提醒",
+          "contentPlaceholder": "例如：提交周报、喝水、开会",
+          "contentRequired": "请填写工作内容",
+          "futureTimeRequired": "提醒时间必须晚于现在",
+          "permissionDenied": "系统通知权限未开启，提醒仍会通过独立提醒窗口显示",
+          "deleteConfirm": "确定删除这条提醒吗？",
+          "saved": "提醒已保存"
+        }
+      },
+      "focus": {
+        "title": "番茄钟",
+        "labels": {
+          "timer": "专注计时",
+          "duration": "时间设置",
+          "workMinutes": "专注时长",
+          "breakMinutes": "休息时长",
+          "minutes": "分钟",
+          "completed": "已完成 {count} 轮"
+        },
+        "status": {
+          "work": "专注时间",
+          "break": "休息时间"
+        },
+        "buttons": {
+          "start": "开始",
+          "pause": "暂停",
+          "reset": "重置",
+          "skip": "结束休息"
+        },
+        "notifications": {
+          "breakStarted": "本轮专注完成，起来休息一下。",
+          "breakFinished": "休息结束，准备开始下一轮。"
+        }
+      },
+      "model": {
+        "title": "模型管理",
+        "labels": {
+          "deleteModel": "删除模型"
+        },
+        "hints": {
+          "deleteSuccess": "删除成功",
+          "deleteModel": "你确定要删除此模型吗？",
+          "importSuccess": "导入成功",
+          "clickOrDragToImport": "点击或拖动至此区域导入"
+        },
+        "tooltips": {
+          "createModel": "制作模型",
+          "convertModel": "转换模型",
+          "moreModels": "更多模型"
+        },
+        "behaviorModal": {
+          "title": "动作与表情",
+          "labels": {
+            "motion": "动作",
+            "expression": "表情",
+            "motionIndex": "动作{index}",
+            "motionGroupIndex": "动作组{index}",
+            "expressionIndex": "表情{index}"
+          }
+        }
+      },
+      "shortcut": {
+        "title": "快捷键",
+        "labels": {
+          "toggleCat": "打开猫咪",
+          "togglePreferences": "打开偏好设置",
+          "quickReminder": "快速记录",
+          "mirrorMode": "镜像模式",
+          "passThrough": "窗口穿透",
+          "alwaysOnTop": "窗口置顶"
+        },
+        "hints": {
+          "toggleCat": "切换猫咪窗口的显示与隐藏。",
+          "togglePreferences": "切换偏好设置窗口的显示与隐藏。",
+          "quickReminder": "随时打开一个小窗口，快速添加工作提醒。",
+          "mirrorMode": "切换猫咪的镜像模式。",
+          "passThrough": "切换猫咪窗口是否可穿透。",
+          "alwaysOnTop": "切换猫咪窗口是否置顶。"
+        }
+      },
+      "about": {
+        "title": "关于",
+        "labels": {
+          "aboutApp": "关于软件",
+          "appLog": "软件日志",
+          "appInfo": "软件信息",
+          "openSource": "开源地址"
+        },
+        "hints": {
+          "appInfo": "复制软件信息并提供给 Bug Issue。",
+          "copySuccess": "复制成功"
+        },
+        "buttons": {
+          "checkUpdate": "检查更新",
+          "copy": "复制",
+          "feedbackIssues": "反馈问题",
+          "viewLog": "查看日志"
+        }
+      }
+    },
+    "reminderPopup": {
+      "title": "工作提醒",
+      "buttons": {
+        "snooze": "10 分钟后",
+        "complete": "完成",
+        "close": "关闭"
+      }
+    },
+    "quickNote": {
+      "title": "快速记录",
+      "delays": {
+        "minutes": "{count} 分钟",
+        "hour": "1 小时"
+      },
+      "buttons": {
+        "custom": "自定义",
+        "add": "添加提醒",
+        "cancel": "取消"
+      },
+      "hints": {
+        "placeholder": "现在记下要做的事情",
+        "contentRequired": "请输入提醒内容",
+        "futureTimeRequired": "提醒时间必须晚于现在"
+      }
+    }
+  },
+  "components": {
+    "shortcut": {
+      "hints": {
+        "pressRecordShortcut": "按下录制快捷键",
+        "clickRecordShortcut": "点击录制快捷键"
+      }
+    },
+    "updateApp": {
+      "title": "发现新版本🥳",
+      "labels": {
+        "updateVersion": "更新版本：",
+        "updateTime": "更新时间：",
+        "changelog": "更新日志："
+      },
+      "hints": {
+        "checkingUpdates": "正在检查更新...",
+        "alreadyLatest": "当前已是最新版本🎉"
+      },
+      "buttons": {
+        "updateNow": "立即更新",
+        "updateLater": "稍后更新"
+      }
+    }
+  },
+  "composables": {
+    "useAppMenu": {
+      "labels": {
+        "preference": "偏好设置...",
+        "quickReminder": "快速记录...",
+        "reminder": "工作提醒...",
+        "focus": "番茄钟",
+        "startFocus": "开始专注",
+        "pauseFocus": "暂停专注",
+        "focusSettings": "番茄钟设置...",
+        "hideCat": "隐藏猫咪",
+        "showCat": "显示猫咪",
+        "passThrough": "窗口穿透",
+        "windowSize": "窗口尺寸",
+        "opacity": "不透明度",
+        "current": "当前",
+        "decrease": "减少 5%",
+        "increase": "增加 5%",
+        "custom": "自定义...",
+        "dock": "桌面停靠",
+        "dockEnabled": "靠近边缘时吸附",
+        "restartApp": "重启应用",
+        "quitApp": "退出应用"
+      }
+    },
+    "useTray": {
+      "checkUpdate": "检查更新",
+      "openSource": "开源地址"
+    }
+  },
+  "utils": {
+    "live2d": {
+      "hints": {
+        "notFound": "未找到模型主配置文件，请确认模型文件是否完整。"
+      }
+    }
+  }
+}
