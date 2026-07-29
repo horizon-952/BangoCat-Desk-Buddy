@@ -52,6 +52,8 @@ export const useCatStore = defineStore('cat', () => {
   /** @deprecated 用于标识数据是否已迁移，后续版本将删除 */
   const migrated = ref(false)
 
+  const visualSettingsVersion = ref(0)
+
   const model = reactive<CatStore['model']>({
     mirror: false,
     mouseMirror: false,
@@ -80,22 +82,32 @@ export const useCatStore = defineStore('cat', () => {
     window.dockEnabled ??= false
     window.dockEdge ??= 'auto'
 
-    if (migrated.value) return
+    if (!migrated.value) {
+      model.mirror = mirrorMode.value
+      model.mouseMirror = mouseMirror.value
 
-    model.mirror = mirrorMode.value
-    model.mouseMirror = mouseMirror.value
+      window.visible = true
+      window.passThrough = penetrable.value
+      window.alwaysOnTop = alwaysOnTop.value
+      window.scale = scale.value
+      window.opacity = opacity.value
 
-    window.visible = true
-    window.passThrough = penetrable.value
-    window.alwaysOnTop = alwaysOnTop.value
-    window.scale = scale.value
-    window.opacity = opacity.value
+      migrated.value = true
+    }
 
-    migrated.value = true
+    // Reset the unpublished build's stale visual state once. Later user changes persist.
+    if (visualSettingsVersion.value < 1) {
+      window.visible = true
+      window.passThrough = false
+      window.scale = 100
+      window.opacity = 100
+      visualSettingsVersion.value = 1
+    }
   }
 
   return {
     migrated,
+    visualSettingsVersion,
     model,
     window,
     init,

@@ -155,6 +155,90 @@
           "breakFinished": "休息结束，准备开始下一轮。"
         }
       },
+      "maintenance": {
+        "title": "加速与清理",
+        "labels": {
+          "smartAcceleration": "智能一键加速",
+          "cacheCleaner": "C 盘缓存清理"
+        },
+        "buttons": {
+          "refreshSoftware": "刷新软件列表",
+          "accelerate": "一键加速",
+          "scan": "重新扫描",
+          "clean": "清理所选缓存",
+          "closeSoftware": "关闭软件",
+          "cancel": "取消",
+          "confirmAccelerate": "确认加速",
+          "confirmClean": "确认清理",
+          "confirmClose": "确认关闭"
+        },
+        "status": {
+          "protected": "已保护",
+          "active": "正在使用",
+          "recommended": "建议加速",
+          "background": "后台软件"
+        },
+        "hints": {
+          "accelerationPreview": "预计可关闭 {count} 个后台软件，释放约 {size}",
+          "cachePreview": "已选择 {count} 类缓存，预计可清理 {size}",
+          "processCount": "{count} 个进程",
+          "fileCount": "{count} 个文件",
+          "protection": "加入保护名单，一键加速时不会关闭",
+          "noSoftware": "没有发现可管理的第三方软件",
+          "pathUnavailable": "当前未发现对应缓存目录",
+          "scanFailed": "缓存扫描失败：{error}",
+          "processScanFailed": "软件扫描失败：{error}",
+          "cleanFailed": "缓存清理失败：{error}",
+          "accelerationFailed": "一键加速失败：{error}",
+          "closeFailed": "关闭软件失败：{error}",
+          "cleanResult": "已清理 {size}，共 {files} 个文件；{failed} 项因占用或权限不足被跳过",
+          "accelerationResult": "已关闭 {software} 个后台软件，预计释放 {size}；{failed} 个进程未能关闭",
+          "closeResult": "已关闭 {name} 的 {processes} 个进程"
+        },
+        "modals": {
+          "accelerationTitle": "确认一键加速",
+          "accelerationDescription": "将关闭 {count} 个无可见窗口的第三方后台软件，预计释放 {size}。",
+          "cleanTitle": "确认清理缓存",
+          "cleanDescription": "将永久删除所选 {count} 类缓存，预计共 {size}。",
+          "cleanSafety": "不会清理浏览器密码、Cookie、历史记录、下载文件、个人文件、回收站或 Windows 更新目录。正在使用和无权限访问的文件会跳过。",
+          "closeTitle": "确认关闭软件",
+          "closeDescription": "将关闭 {name} 的 {count} 个进程，未保存的内容可能丢失。"
+        },
+        "categories": {
+          "user-temp": {
+            "title": "用户临时文件",
+            "description": "应用产生的临时文件；正在使用的文件会自动跳过。"
+          },
+          "windows-temp": {
+            "title": "Windows 临时文件",
+            "description": "Windows 临时目录，部分文件可能需要管理员权限。"
+          },
+          "browser-cache": {
+            "title": "浏览器网页缓存",
+            "description": "Chrome、Edge 和 Firefox 缓存；不清理密码、Cookie、历史记录和下载。"
+          },
+          "directx-cache": {
+            "title": "DirectX 着色器缓存",
+            "description": "显卡着色器缓存，系统和游戏会在需要时重新生成。"
+          },
+          "thumbnail-cache": {
+            "title": "缩略图缓存",
+            "description": "Windows 文件缩略图数据库，资源管理器会按需重建。"
+          },
+          "crash-reports": {
+            "title": "应用崩溃转储",
+            "description": "用于排查崩溃的转储文件，不影响应用正常运行。"
+          },
+          "error-reports": {
+            "title": "Windows 错误报告",
+            "description": "已归档或等待上报的系统错误诊断文件。"
+          },
+          "developer-cache": {
+            "title": "开发工具包缓存",
+            "description": "npm、pnpm、Yarn 和 pip 缓存；清理后安装依赖时需要重新下载。"
+          }
+        }
+      },
       "model": {
         "title": "模型管理",
         "labels": {
@@ -188,6 +272,8 @@
           "toggleCat": "打开猫咪",
           "togglePreferences": "打开偏好设置",
           "quickReminder": "快速记录",
+          "screenshot": "区域截图",
+          "pasteImage": "贴图",
           "mirrorMode": "镜像模式",
           "passThrough": "窗口穿透",
           "alwaysOnTop": "窗口置顶"
@@ -196,6 +282,8 @@
           "toggleCat": "切换猫咪窗口的显示与隐藏。",
           "togglePreferences": "切换偏好设置窗口的显示与隐藏。",
           "quickReminder": "随时打开一个小窗口，快速添加工作提醒。",
+          "screenshot": "自定义截图快捷键；框选后可继续移动、缩放选区，点击对勾才复制到剪贴板。",
+          "pasteImage": "自定义贴图快捷键；按图片原始尺寸贴到桌面，编辑工具栏直接显示在贴图下方。",
           "mirrorMode": "切换猫咪的镜像模式。",
           "passThrough": "切换猫咪窗口是否可穿透。",
           "alwaysOnTop": "切换猫咪窗口是否置顶。"
@@ -245,6 +333,48 @@
         "contentRequired": "请输入提醒内容",
         "futureTimeRequired": "提醒时间必须晚于现在"
       }
+    },
+    "screenshotEditor": {
+      "title": "截图编辑",
+      "tools": {
+        "pen": "画笔",
+        "rectangle": "矩形",
+        "arrow": "箭头",
+        "text": "文字"
+      },
+      "controls": {
+        "color": "颜色",
+        "width": "线条粗细"
+      },
+      "actions": {
+        "undo": "撤销",
+        "copy": "复制到剪贴板",
+        "save": "保存图片",
+        "pin": "贴到桌面",
+        "confirm": "确认",
+        "cancel": "取消",
+        "close": "关闭"
+      },
+      "prompts": {
+        "text": "输入要添加的文字"
+      },
+      "messages": {
+        "copied": "截图已复制，可直接粘贴",
+        "saved": "截图已保存",
+        "missing": "截图数据已失效"
+      }
+    },
+    "imagePin": {
+      "actions": {
+        "copy": "复制图片",
+        "save": "保存图片",
+        "edit": "编辑图片",
+        "close": "关闭贴图"
+      },
+      "messages": {
+        "copied": "图片已复制",
+        "saved": "图片已保存"
+      }
     }
   },
   "components": {
@@ -276,11 +406,25 @@
       "labels": {
         "preference": "偏好设置...",
         "quickReminder": "快速记录...",
+        "screenshot": "区域截图",
+        "screenshotFailed": "无法启动区域截图：{error}",
+        "pinImage": "贴图",
+        "shortcutNotSet": "未设置",
+        "pinImageFailed": "无法贴图，请先复制一张图片：{error}",
         "reminder": "工作提醒...",
         "focus": "番茄钟",
         "startFocus": "开始专注",
         "pauseFocus": "暂停专注",
         "focusSettings": "番茄钟设置...",
+        "oneClickAccelerate": "一键加速",
+        "closeRunningSoftware": "关闭运行软件",
+        "openMaintenance": "加速与清理设置...",
+        "noClosableSoftware": "没有可关闭的第三方软件",
+        "accelerationConfirm": "将关闭 {count} 个后台软件，预计释放 {size}。确认继续吗？",
+        "accelerationResult": "加速完成：关闭 {count} 个软件，预计释放 {size}。",
+        "closeConfirm": "确认关闭 {name} 吗？未保存的内容可能丢失。",
+        "closeResult": "已关闭 {name}。",
+        "operationFailed": "操作失败：{error}",
         "hideCat": "隐藏猫咪",
         "showCat": "显示猫咪",
         "passThrough": "窗口穿透",

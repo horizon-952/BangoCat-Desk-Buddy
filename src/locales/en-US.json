@@ -155,6 +155,90 @@
           "breakFinished": "Break finished. Ready for the next session."
         }
       },
+      "maintenance": {
+        "title": "Boost & Clean",
+        "labels": {
+          "smartAcceleration": "Smart One-click Boost",
+          "cacheCleaner": "C Drive Cache Cleaner"
+        },
+        "buttons": {
+          "refreshSoftware": "Refresh Software List",
+          "accelerate": "Boost Now",
+          "scan": "Scan Again",
+          "clean": "Clean Selected Caches",
+          "closeSoftware": "Close Software",
+          "cancel": "Cancel",
+          "confirmAccelerate": "Confirm Boost",
+          "confirmClean": "Confirm Clean",
+          "confirmClose": "Confirm Close"
+        },
+        "status": {
+          "protected": "Protected",
+          "active": "In Use",
+          "recommended": "Recommended",
+          "background": "Background"
+        },
+        "hints": {
+          "accelerationPreview": "Can close {count} background apps and free about {size}",
+          "cachePreview": "{count} cache categories selected, about {size} cleanable",
+          "processCount": "{count} processes",
+          "fileCount": "{count} files",
+          "protection": "Protect from one-click boost",
+          "noSoftware": "No manageable third-party software found",
+          "pathUnavailable": "No matching cache directory found",
+          "scanFailed": "Cache scan failed: {error}",
+          "processScanFailed": "Software scan failed: {error}",
+          "cleanFailed": "Cache cleaning failed: {error}",
+          "accelerationFailed": "One-click boost failed: {error}",
+          "closeFailed": "Closing software failed: {error}",
+          "cleanResult": "Cleaned {size} across {files} files; {failed} items were skipped because they were in use or inaccessible",
+          "accelerationResult": "Closed {software} background apps and may free {size}; {failed} processes could not be closed",
+          "closeResult": "Closed {processes} {name} processes"
+        },
+        "modals": {
+          "accelerationTitle": "Confirm One-click Boost",
+          "accelerationDescription": "Close {count} third-party background apps without visible windows and free about {size}.",
+          "cleanTitle": "Confirm Cache Cleaning",
+          "cleanDescription": "Permanently delete {count} selected cache categories, about {size} in total.",
+          "cleanSafety": "Browser passwords, cookies, history, downloads, personal files, Recycle Bin, and Windows Update folders are never cleaned. In-use and inaccessible files are skipped.",
+          "closeTitle": "Confirm Software Close",
+          "closeDescription": "Close {count} {name} processes. Unsaved work may be lost."
+        },
+        "categories": {
+          "user-temp": {
+            "title": "User Temporary Files",
+            "description": "Temporary files created by apps; files in use are skipped."
+          },
+          "windows-temp": {
+            "title": "Windows Temporary Files",
+            "description": "Windows temporary directory; some files may require administrator access."
+          },
+          "browser-cache": {
+            "title": "Browser Web Cache",
+            "description": "Chrome, Edge, and Firefox caches; passwords, cookies, history, and downloads are preserved."
+          },
+          "directx-cache": {
+            "title": "DirectX Shader Cache",
+            "description": "Graphics shader cache that Windows and games recreate as needed."
+          },
+          "thumbnail-cache": {
+            "title": "Thumbnail Cache",
+            "description": "Windows file thumbnail databases that Explorer recreates as needed."
+          },
+          "crash-reports": {
+            "title": "Application Crash Dumps",
+            "description": "Crash diagnostic dumps that are not required for normal app operation."
+          },
+          "error-reports": {
+            "title": "Windows Error Reports",
+            "description": "Archived or queued system error diagnostic files."
+          },
+          "developer-cache": {
+            "title": "Developer Package Caches",
+            "description": "npm, pnpm, Yarn, and pip caches; dependencies must be downloaded again after cleaning."
+          }
+        }
+      },
       "model": {
         "title": "Model",
         "labels": {
@@ -188,6 +272,8 @@
           "toggleCat": "Toggle Cat",
           "togglePreferences": "Toggle Preferences",
           "quickReminder": "Quick Reminder",
+          "screenshot": "Region Screenshot",
+          "pasteImage": "Pin Image",
           "mirrorMode": "Mirror Mode",
           "passThrough": "Pass Through",
           "alwaysOnTop": "Always on Top"
@@ -196,6 +282,8 @@
           "toggleCat": "Toggle the visibility of the cat window.",
           "togglePreferences": "Toggle the visibility of the preferences window.",
           "quickReminder": "Open a compact window to add a reminder quickly.",
+          "screenshot": "Set a capture shortcut. Move or resize the retained selection, then confirm to copy it.",
+          "pasteImage": "Set a separate pin shortcut. Images open at their original size and edit in place with a toolbar below.",
           "mirrorMode": "Toggle the cat's mirror mode.",
           "passThrough": "Toggle whether the cat window is pass-through.",
           "alwaysOnTop": "Toggle whether the cat window stays on top."
@@ -245,6 +333,48 @@
         "contentRequired": "Enter a reminder",
         "futureTimeRequired": "Reminder time must be in the future"
       }
+    },
+    "screenshotEditor": {
+      "title": "Screenshot Editor",
+      "tools": {
+        "pen": "Pen",
+        "rectangle": "Rectangle",
+        "arrow": "Arrow",
+        "text": "Text"
+      },
+      "controls": {
+        "color": "Color",
+        "width": "Stroke width"
+      },
+      "actions": {
+        "undo": "Undo",
+        "copy": "Copy to Clipboard",
+        "save": "Save Image",
+        "pin": "Pin to Desktop",
+        "confirm": "Confirm",
+        "cancel": "Cancel",
+        "close": "Close"
+      },
+      "prompts": {
+        "text": "Enter text"
+      },
+      "messages": {
+        "copied": "Screenshot copied and ready to paste",
+        "saved": "Screenshot saved",
+        "missing": "Screenshot data is no longer available"
+      }
+    },
+    "imagePin": {
+      "actions": {
+        "copy": "Copy Image",
+        "save": "Save Image",
+        "edit": "Edit Image",
+        "close": "Close Pin"
+      },
+      "messages": {
+        "copied": "Image copied",
+        "saved": "Image saved"
+      }
     }
   },
   "components": {
@@ -276,11 +406,25 @@
       "labels": {
         "preference": "Preferences...",
         "quickReminder": "Quick Reminder...",
+        "screenshot": "Region Screenshot",
+        "screenshotFailed": "Could not start region capture: {error}",
+        "pinImage": "Pin Image",
+        "shortcutNotSet": "Not set",
+        "pinImageFailed": "Could not pin an image. Copy an image first: {error}",
         "reminder": "Work Reminders...",
         "focus": "Focus Timer",
         "startFocus": "Start Focus",
         "pauseFocus": "Pause Focus",
         "focusSettings": "Focus Settings...",
+        "oneClickAccelerate": "One-click Boost",
+        "closeRunningSoftware": "Close Running Software",
+        "openMaintenance": "Boost & Clean Settings...",
+        "noClosableSoftware": "No third-party software available",
+        "accelerationConfirm": "Close {count} background apps and free about {size}?",
+        "accelerationResult": "Boost complete: closed {count} apps and may free {size}.",
+        "closeConfirm": "Close {name}? Unsaved work may be lost.",
+        "closeResult": "Closed {name}.",
+        "operationFailed": "Operation failed: {error}",
         "hideCat": "Hide Cat",
         "showCat": "Show Cat",
         "passThrough": "Pass Through",

@@ -19,6 +19,9 @@
     "core:window:allow-set-focus",
     "core:window:allow-set-theme",
     "core:window:allow-set-title",
+    "core:window:allow-create",
+    "core:window:allow-close",
+    "core:webview:allow-create-webview-window",
     "admin-status:default",
     "custom-window:default",
     "os:default",
@@ -49,6 +52,8 @@
       ]
     },
     "clipboard-manager:allow-write-text",
+    "clipboard-manager:allow-read-image",
+    "clipboard-manager:allow-write-image",
     "global-shortcut:allow-is-registered",
     "global-shortcut:allow-register",
     "global-shortcut:allow-unregister",

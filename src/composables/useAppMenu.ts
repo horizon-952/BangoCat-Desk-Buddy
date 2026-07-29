@@ -1,26 +1,64 @@
+import { invoke } from '@tauri-apps/api/core'
 import { emit } from '@tauri-apps/api/event'
 import { CheckMenuItem, MenuItem, PredefinedMenuItem, Submenu } from '@tauri-apps/api/menu'
+import { ask, message as showMessage } from '@tauri-apps/plugin-dialog'
 import { exit, relaunch } from '@tauri-apps/plugin-process'
 import { range } from 'es-toolkit'
 import { useI18n } from 'vue-i18n'
 
 import type { DockEdge } from '@/stores/cat'
 import type { FocusCommandPayload } from '@/stores/focus'
+import type { MaintenanceActivePayload, ProcessCloseResult, RunningSoftware } from '@/utils/maintenance'
 
-import { LISTEN_KEY, WINDOW_LABEL } from '@/constants'
+import { INVOKE_KEY, LISTEN_KEY, WINDOW_LABEL } from '@/constants'
 import { showWindow } from '@/plugins/window'
 import { useCatStore } from '@/stores/cat'
 import { useFocusStore } from '@/stores/focus'
-import { isMac } from '@/utils/platform'
+import { useGeneralStore } from '@/stores/general'
+import { useShortcutStore } from '@/stores/shortcut'
+import { formatBytes } from '@/utils/maintenance'
+import { isMac, isWindows } from '@/utils/platform'
+import { captureScreenshot as captureRegionScreenshot, pinClipboardImage } from '@/utils/screenshot'
 
 export function useAppMenu() {
   const catStore = useCatStore()
   const focusStore = useFocusStore()
+  const generalStore = useGeneralStore()
+  const shortcutStore = useShortcutStore()
   const { t } = useI18n()
+
+  const shortcutLabel = (label: string, shortcut: string) => shortcut
+    ? label
+    : `${label} (${t('composables.useAppMenu.labels.shortcutNotSet')})`
+  const shortcutAccelerator = (shortcut: string) => shortcut
+    ? shortcut.replace('Control', 'Ctrl')
+    : undefined
 
   const openPreferenceSection = (event: string) => {
     showWindow(WINDOW_LABEL.PREFERENCE)
     emit(event)
+  }
+
+  const captureScreenshot = async () => {
+    try {
+      await captureRegionScreenshot()
+    } catch (error) {
+      await showMessage(t('composables.useAppMenu.labels.screenshotFailed', { error: String(error) }), {
+        title: t('composables.useAppMenu.labels.screenshot'),
+        kind: 'error',
+      })
+    }
+  }
+
+  const pasteImage = async () => {
+    try {
+      await pinClipboardImage()
+    } catch (error) {
+      await showMessage(t('composables.useAppMenu.labels.pinImageFailed', { error: String(error) }), {
+        title: t('composables.useAppMenu.labels.pinImage'),
+        kind: 'error',
+      })
+    }
   }
 
   const getScaleMenuItems = async () => {
@@ -126,6 +164,116 @@ export function useAppMenu() {
     ])
   }
 
+  const setMaintenanceActive = (active: boolean, operation: MaintenanceActivePayload['operation']) => {
+    return emit<MaintenanceActivePayload>(LISTEN_KEY.MAINTENANCE_ACTIVE, { active, operation })
+  }
+
+  const closeSoftware = async (software: RunningSoftware) => {
+    const confirmed = await ask(
+      t('composables.useAppMenu.labels.closeConfirm', { name: software.name }),
+      { title: t('composables.useAppMenu.labels.closeRunningSoftware'), kind: 'warning' },
+    )
+    if (!confirmed) return
+
+    await setMaintenanceActive(true, 'close')
+    try {
+      await invoke<ProcessCloseResult>(INVOKE_KEY.CLOSE_USER_PROCESSES, {
+        softwareIds: [software.id],
+      })
+      await showMessage(t('composables.useAppMenu.labels.closeResult', { name: software.name }), {
+        title: t('composables.useAppMenu.labels.closeRunningSoftware'),
+        kind: 'info',
+      })
+    } catch (error) {
+      await showMessage(t('composables.useAppMenu.labels.operationFailed', { error: String(error) }), {
+        title: t('composables.useAppMenu.labels.closeRunningSoftware'),
+        kind: 'error',
+      })
+    } finally {
+      await setMaintenanceActive(false, 'close')
+    }
+  }
+
+  const accelerate = async (software: RunningSoftware[]) => {
+    const protectedIds = new Set(generalStore.maintenance.protectedSoftwareIds)
+    const candidates = software.filter(item => item.recommended && !protectedIds.has(item.id))
+    const expectedBytes = candidates.reduce((total, item) => total + item.memoryBytes, 0)
+
+    if (!candidates.length) {
+      openPreferenceSection(LISTEN_KEY.OPEN_MAINTENANCE)
+      return
+    }
+
+    const confirmed = await ask(t('composables.useAppMenu.labels.accelerationConfirm', {
+      count: candidates.length,
+      size: formatBytes(expectedBytes),
+    }), {
+      title: t('composables.useAppMenu.labels.oneClickAccelerate'),
+      kind: 'warning',
+    })
+    if (!confirmed) return
+
+    await setMaintenanceActive(true, 'accelerate')
+    try {
+      const result = await invoke<ProcessCloseResult>(INVOKE_KEY.ACCELERATE_USER_PROCESSES, {
+        protectedSoftwareIds: generalStore.maintenance.protectedSoftwareIds,
+      })
+      await showMessage(t('composables.useAppMenu.labels.accelerationResult', {
+        count: result.closedSoftware,
+        size: formatBytes(result.releasedMemoryBytes),
+      }), {
+        title: t('composables.useAppMenu.labels.oneClickAccelerate'),
+        kind: 'info',
+      })
+    } catch (error) {
+      await showMessage(t('composables.useAppMenu.labels.operationFailed', { error: String(error) }), {
+        title: t('composables.useAppMenu.labels.oneClickAccelerate'),
+        kind: 'error',
+      })
+    } finally {
+      await setMaintenanceActive(false, 'accelerate')
+    }
+  }
+
+  const getMaintenanceMenuItems = async () => {
+    let software: RunningSoftware[] = []
+    try {
+      software = await invoke<RunningSoftware[]>(INVOKE_KEY.LIST_USER_PROCESSES)
+    } catch {
+      // The settings entry remains available if process enumeration is temporarily unavailable.
+    }
+
+    const processItems = software.length
+      ? await Promise.all(software.map(item => MenuItem.new({
+          text: `${item.name} (${formatBytes(item.memoryBytes)})`,
+          action: () => closeSoftware(item),
+        })))
+      : [await MenuItem.new({
+          text: t('composables.useAppMenu.labels.noClosableSoftware'),
+          enabled: false,
+        })]
+
+    const softwareItems = [
+      ...processItems,
+      await PredefinedMenuItem.new({ item: 'Separator' }),
+      await MenuItem.new({
+        text: t('composables.useAppMenu.labels.openMaintenance'),
+        action: () => openPreferenceSection(LISTEN_KEY.OPEN_MAINTENANCE),
+      }),
+    ]
+
+    return Promise.all([
+      MenuItem.new({
+        text: t('composables.useAppMenu.labels.oneClickAccelerate'),
+        action: () => accelerate(software),
+      }),
+      Submenu.new({
+        text: t('composables.useAppMenu.labels.closeRunningSoftware'),
+        items: softwareItems,
+      }),
+    ])
+  }
+
   const getBaseMenu = async () => {
     return await Promise.all([
       MenuItem.new({
@@ -134,10 +282,21 @@ export function useAppMenu() {
         action: () => showWindow(WINDOW_LABEL.PREFERENCE),
       }),
       MenuItem.new({
-        text: t('composables.useAppMenu.labels.quickReminder'),
-        accelerator: isMac ? '' : 'Ctrl+Alt+R',
+        text: shortcutLabel(t('composables.useAppMenu.labels.quickReminder'), shortcutStore.quickReminder),
+        accelerator: shortcutAccelerator(shortcutStore.quickReminder),
         action: () => showWindow(WINDOW_LABEL.QUICK_NOTE),
       }),
+      ...(isWindows
+        ? [MenuItem.new({
+            text: shortcutLabel(t('composables.useAppMenu.labels.screenshot'), shortcutStore.screenshot),
+            accelerator: shortcutAccelerator(shortcutStore.screenshot),
+            action: captureScreenshot,
+          }), MenuItem.new({
+            text: shortcutLabel(t('composables.useAppMenu.labels.pinImage'), shortcutStore.pasteImage),
+            accelerator: shortcutAccelerator(shortcutStore.pasteImage),
+            action: pasteImage,
+          })]
+        : []),
       MenuItem.new({
         text: t('composables.useAppMenu.labels.reminder'),
         action: () => openPreferenceSection(LISTEN_KEY.OPEN_REMINDERS),
@@ -157,6 +316,7 @@ export function useAppMenu() {
           }),
         ]),
       }),
+      ...(isWindows ? await getMaintenanceMenuItems() : []),
       MenuItem.new({
         text: catStore.window.visible ? t('composables.useAppMenu.labels.hideCat') : t('composables.useAppMenu.labels.showCat'),
         action: () => {

@@ -5,6 +5,8 @@ import { isNil } from 'es-toolkit'
 import { Ticker } from 'pixi.js'
 import { onMounted, onUnmounted, ref, watch } from 'vue'
 
+import type { MaintenanceActivePayload } from '@/utils/maintenance'
+
 import { useAppStore } from '@/stores/app'
 import { useCatStore } from '@/stores/cat'
 import { useModelStore } from '@/stores/model'
@@ -47,6 +49,7 @@ export function useDevice() {
   const catStore = useCatStore()
   const latestCursorPoint = ref<CursorPoint>()
   const smoothedCursorPoint = ref<CursorPoint>()
+  const maintenanceActive = ref(false)
   const scaleFactor = ref(1)
   const { handlePress, handleRelease, handleMouseChange, handleMouseMove } = useModel()
 
@@ -184,6 +187,8 @@ export function useDevice() {
   }
 
   useTauriListen<DeviceEvent>(LISTEN_KEY.DEVICE_CHANGED, ({ payload }) => {
+    if (maintenanceActive.value) return
+
     const { kind, value } = payload
 
     if (kind === 'KeyboardPress' || kind === 'KeyboardRelease') {
@@ -215,6 +220,22 @@ export function useDevice() {
         return handleMouseChange(value, false)
       case 'MouseMove':
         return latestCursorPoint.value = value
+    }
+  })
+
+  useTauriListen<MaintenanceActivePayload>(LISTEN_KEY.MAINTENANCE_ACTIVE, ({ payload }) => {
+    maintenanceActive.value = payload.active
+
+    if (!payload.active) return
+
+    latestCursorPoint.value = void 0
+    smoothedCursorPoint.value = void 0
+
+    for (const timer of releaseTimers.values()) clearTimeout(timer)
+    releaseTimers.clear()
+
+    for (const key of Object.keys(modelStore.pressedKeys)) {
+      delete modelStore.pressedKeys[key]
     }
   })
 

@@ -21,6 +21,11 @@ export interface GeneralStore {
   update: {
     autoCheck: boolean
   }
+  maintenance: {
+    cacheCategoryIds: string[]
+    cacheSelectionInitialized: boolean
+    protectedSoftwareIds: string[]
+  }
 }
 
 export const useGeneralStore = defineStore('general', () => {
@@ -59,6 +64,12 @@ export const useGeneralStore = defineStore('general', () => {
     autoCheck: false,
   })
 
+  const maintenance = reactive<GeneralStore['maintenance']>({
+    cacheCategoryIds: [],
+    cacheSelectionInitialized: false,
+    protectedSoftwareIds: [],
+  })
+
   const getLanguage = async () => {
     const locale = await getLocale<Language>()
 
@@ -71,6 +82,9 @@ export const useGeneralStore = defineStore('general', () => {
 
   const init = async () => {
     appearance.language ??= await getLanguage()
+    maintenance.cacheCategoryIds ??= []
+    maintenance.cacheSelectionInitialized ??= false
+    maintenance.protectedSoftwareIds ??= []
 
     if (migrated.value) return
 
@@ -90,6 +104,7 @@ export const useGeneralStore = defineStore('general', () => {
     app,
     appearance,
     update,
+    maintenance,
     init,
   }
 })

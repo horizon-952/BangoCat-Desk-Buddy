@@ -14,6 +14,9 @@ importers:
       '@antdv-next/icons':
         specifier: ^1.0.6
         version: 1.0.6(vue@3.5.32(typescript@5.9.3))
+      '@jsquash/qoi':
+        specifier: ^1.1.0
+        version: 1.1.0
       '@tauri-apps/api':
         specifier: ^2.10.1
         version: 2.10.1
@@ -985,6 +988,9 @@ packages:
 
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
+
+  '@jsquash/qoi@1.1.0':
+    resolution: {integrity: sha512-GV+Gy3zSMSEsjXjeiVO6vTPp4bTSKXVe4CjbHQFEu60edt09gl0cqEuEU5Sp0V5tXvU91sB5MW8tKZyDLEdWlQ==}
 
   '@napi-rs/wasm-runtime@1.1.4':
     resolution: {integrity: sha512-3NQNNgA1YSlJb/kMH1ildASP9HW7/7kYnRI2szWJaofaS1hWmbGI4H+d3+22aGzXXN9IJ+n+GiFVcGipJP18ow==}
@@ -5897,6 +5903,8 @@ snapshots:
     dependencies:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
+
+  '@jsquash/qoi@1.1.0': {}
 
   '@napi-rs/wasm-runtime@1.1.4(@emnapi/core@1.10.0)(@emnapi/runtime@1.10.0)':
     dependencies:

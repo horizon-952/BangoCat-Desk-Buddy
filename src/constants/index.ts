@@ -13,6 +13,7 @@ export const LISTEN_KEY = {
   OPEN_REMINDERS: 'open-reminders',
   OPEN_CAT_SETTINGS: 'open-cat-settings',
   OPEN_FOCUS: 'open-focus',
+  OPEN_MAINTENANCE: 'open-maintenance',
   REMINDERS_CHANGED: 'reminders-changed',
   REMINDER_DUE: 'reminder-due',
   REMINDER_ACTION: 'reminder-action',
@@ -21,6 +22,9 @@ export const LISTEN_KEY = {
   FOCUS_CHANGED: 'focus-changed',
   FOCUS_REQUEST_STATE: 'focus-request-state',
   DOCK_MAIN_WINDOW: 'dock-main-window',
+  MAINTENANCE_ACTIVE: 'maintenance-active',
+  SCREENSHOT_CAPTURE_LOAD: 'screenshot-capture-load',
+  SCREENSHOT_CAPTURE_RESET: 'screenshot-capture-reset',
 }
 
 export const INVOKE_KEY = {
@@ -28,6 +32,14 @@ export const INVOKE_KEY = {
   START_DEVICE_LISTENING: 'start_device_listening',
   START_GAMEPAD_LISTING: 'start_gamepad_listing',
   STOP_GAMEPAD_LISTING: 'stop_gamepad_listing',
+  SCAN_CACHE_CATEGORIES: 'scan_cache_categories',
+  CLEAN_CACHE_CATEGORIES: 'clean_cache_categories',
+  LIST_USER_PROCESSES: 'list_user_processes',
+  CLOSE_USER_PROCESSES: 'close_user_processes',
+  ACCELERATE_USER_PROCESSES: 'accelerate_user_processes',
+  CAPTURE_SCREENS: 'capture_screens',
+  GET_SCREEN_CAPTURE: 'get_screen_capture',
+  RELEASE_SCREEN_CAPTURES: 'release_screen_captures',
 }
 
 export const LANGUAGE = {
@@ -43,4 +55,9 @@ export const WINDOW_LABEL = {
   PREFERENCE: 'preference',
   REMINDER: 'reminder',
   QUICK_NOTE: 'quick-note',
+} as const
+
+export const DYNAMIC_WINDOW_PREFIX = {
+  SCREENSHOT_CAPTURE: 'screenshot-capture-',
+  IMAGE_PIN: 'image-pin-',
 } as const

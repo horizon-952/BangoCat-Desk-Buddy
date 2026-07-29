@@ -1,7 +1,7 @@
 import type { MotionInfo } from 'easy-live2d'
 
 import { convertFileSrc } from '@tauri-apps/api/core'
-import { readDir, readTextFile } from '@tauri-apps/plugin-fs'
+import { exists, readDir, readTextFile } from '@tauri-apps/plugin-fs'
 import { Config, CubismSetting, Live2DSprite, Priority } from 'easy-live2d'
 import { groupBy } from 'es-toolkit/compat'
 import JSON5 from 'json5'
@@ -15,10 +15,36 @@ import { join } from './path'
 
 Config.MouseFollow = false
 
+interface InternalTextureInfo {
+  id: WebGLTexture
+}
+
+interface InternalLive2DModel {
+  bindTexture: (index: number, texture: WebGLTexture) => void
+}
+
+interface InternalTextureLoader {
+  createTextureFromPngFile: (
+    fileName: string,
+    usePremultiply: boolean,
+    callback: (texture: InternalTextureInfo) => void,
+  ) => void
+}
+
+interface InternalLive2DSprite {
+  _model: InternalLive2DModel | null
+  _textureLoader: InternalTextureLoader | null
+}
+
 class Live2d {
   private app: Application | null = null
   private modelSize: ModelSize | null = null
   private resting = false
+  private maintenanceTicker: ((ticker: Ticker) => void) | null = null
+  private maintenanceActive = false
+  private maintenanceTexturePath: string | null = null
+  private normalTexturePath: string | null = null
+  private textureSwapVersion = 0
   private stretchTicker: ((ticker: Ticker) => void) | null = null
   public model: Live2DSprite | null = null
 
@@ -65,6 +91,16 @@ class Live2d {
       return convertFileSrc(join(path, file))
     })
 
+    this.normalTexturePath = modelSetting.redirPath.Textures[0] ?? null
+    const maintenanceTexture = join(
+      path,
+      'demomodel.1024',
+      'texture_00_maintenance.png',
+    )
+    this.maintenanceTexturePath = await exists(maintenanceTexture)
+      ? convertFileSrc(maintenanceTexture)
+      : null
+
     this.model = new Live2DSprite({
       modelSetting,
       ticker: Ticker.shared,
@@ -91,6 +127,7 @@ class Live2d {
 
   public destroy() {
     this.stopStretch()
+    this.stopMaintenance(false)
 
     if (!this.model) return
 
@@ -98,6 +135,8 @@ class Live2d {
 
     this.model = null
     this.modelSize = null
+    this.normalTexturePath = null
+    this.maintenanceTexturePath = null
   }
 
   public resizeModel(modelSize: ModelSize) {
@@ -127,6 +166,62 @@ class Live2d {
 
     Ticker.shared.remove(this.stretchTicker)
     this.stretchTicker = null
+  }
+
+  private swapMaintenanceTexture(active: boolean) {
+    this.maintenanceActive = active
+    const path = active ? this.maintenanceTexturePath : this.normalTexturePath
+    if (!path || !this.model) return
+
+    const internal = this.model as unknown as InternalLive2DSprite
+    const loader = internal._textureLoader
+    const model = internal._model
+    if (!loader || !model) return
+
+    const version = ++this.textureSwapVersion
+    loader.createTextureFromPngFile(path, true, (texture) => {
+      if (version !== this.textureSwapVersion || active !== this.maintenanceActive) return
+      model.bindTexture(0, texture.id)
+    })
+  }
+
+  private stopMaintenance(restoreTexture = true) {
+    if (this.maintenanceTicker) {
+      Ticker.shared.remove(this.maintenanceTicker)
+      this.maintenanceTicker = null
+    }
+    this.setParameterValue('ParamMouseX', 0)
+    this.setParameterValue('ParamMouseY', 0)
+    this.setParameterValue('ParamMouseLeftDown', false)
+    if (!this.resting) this.setParameterValue('ParamBodyAngleZ', 0)
+    if (restoreTexture) this.swapMaintenanceTexture(false)
+  }
+
+  public setMaintenanceActive(active: boolean) {
+    this.stopMaintenance(false)
+    this.swapMaintenanceTexture(active)
+    if (!active) return
+
+    let elapsed = 0
+    this.setParameterValue('ParamMouseLeftDown', true)
+
+    this.maintenanceTicker = (ticker) => {
+      elapsed += ticker.deltaMS
+      const sweep = Math.sin((elapsed / 1_440) * Math.PI * 2 - Math.PI / 2)
+      const lift = Math.cos((elapsed / 720) * Math.PI * 2) * 0.08
+      const xRange = this.getParameterValueRange('ParamMouseX')
+      const yRange = this.getParameterValueRange('ParamMouseY')
+      const xAmplitude = xRange ? (xRange.max - xRange.min) * 0.32 : 0.65
+      const xCenter = xRange ? (xRange.max + xRange.min) / 2 : 0
+      const yCenter = yRange ? (yRange.max + yRange.min) / 2 : 0
+
+      this.setParameterValue('ParamMouseX', xCenter + sweep * xAmplitude)
+      this.setParameterValue('ParamMouseY', yCenter + lift)
+      this.setParameterValue('ParamMouseLeftDown', true)
+      this.setParameterValue('ParamBodyAngleZ', sweep * 1.5)
+    }
+
+    Ticker.shared.add(this.maintenanceTicker)
   }
 
   public setResting(resting: boolean) {

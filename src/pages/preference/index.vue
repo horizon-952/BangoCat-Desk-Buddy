@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { emit } from '@tauri-apps/api/event'
 import { getCurrentWebviewWindow } from '@tauri-apps/api/webviewWindow'
 import { Flex, Spin } from 'antdv-next'
 import { computed, ref, watch } from 'vue'
@@ -11,12 +12,13 @@ import { LISTEN_KEY } from '@/constants'
 import { useAppStore } from '@/stores/app'
 import { useGeneralStore } from '@/stores/general'
 import { useModelStore } from '@/stores/model'
-import { isMac } from '@/utils/platform'
+import { isMac, isWindows } from '@/utils/platform'
 
 import About from './components/about/index.vue'
 import Cat from './components/cat/index.vue'
 import Focus from './components/focus/index.vue'
 import General from './components/general/index.vue'
+import Maintenance from './components/maintenance/index.vue'
 import Model from './components/model/index.vue'
 import Reminder from './components/reminder/index.vue'
 import Shortcut from './components/shortcut/index.vue'
@@ -58,6 +60,14 @@ const menus = computed(() => [
     icon: 'i-lucide:timer',
     component: Focus,
   },
+  ...(isWindows
+    ? [{
+        key: 'maintenance',
+        label: t('pages.preference.maintenance.title'),
+        icon: 'i-lucide:brush-cleaning',
+        component: Maintenance,
+      }]
+    : []),
   {
     key: 'model',
     label: t('pages.preference.model.title'),
@@ -84,9 +94,17 @@ function openMenu(key: string) {
   if (index >= 0) current.value = index
 }
 
+function selectMenu(index: number) {
+  current.value = index
+  if (menus.value[index]?.key === 'maintenance') {
+    emit(LISTEN_KEY.OPEN_MAINTENANCE)
+  }
+}
+
 useTauriListen(LISTEN_KEY.OPEN_REMINDERS, () => openMenu('reminder'))
 useTauriListen(LISTEN_KEY.OPEN_CAT_SETTINGS, () => openMenu('cat'))
 useTauriListen(LISTEN_KEY.OPEN_FOCUS, () => openMenu('focus'))
+useTauriListen(LISTEN_KEY.OPEN_MAINTENANCE, () => openMenu('maintenance'))
 </script>
 
 <template>
@@ -123,7 +141,7 @@ useTauriListen(LISTEN_KEY.OPEN_FOCUS, () => openMenu('focus'))
           :key="item.key"
           class="size-20 flex flex-col cursor-pointer items-center justify-center gap-2 transition color-text-tertiary rounded-lg hover:bg-[--ant-color-fill-tertiary] dark:color-text-secondary"
           :class="{ 'bg-container! color-blue-5! dark:color-blue-7! font-bold dark:bg-[--ant-color-fill-quaternary]!': current === index }"
-          @click="current = index"
+          @click="selectMenu(index)"
         >
           <div
             class="size-8"

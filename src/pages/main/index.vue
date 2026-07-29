@@ -14,7 +14,9 @@ import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 import type { FocusSnapshot } from '@/stores/focus'
 import type { WorkReminder } from '@/stores/reminder'
+import type { MaintenanceActivePayload } from '@/utils/maintenance'
 
+import MaintenanceAnimation from '@/components/maintenance-animation/index.vue'
 import { useAppMenu } from '@/composables/useAppMenu'
 import { useDevice } from '@/composables/useDevice'
 import { useGamepad } from '@/composables/useGamepad'
@@ -39,6 +41,7 @@ const { getBaseMenu, getExitMenu } = useAppMenu()
 const modelStore = useModelStore()
 const generalStore = useGeneralStore()
 const resizing = ref(false)
+const maintenance = ref<MaintenanceActivePayload>()
 const backgroundImagePath = ref<string>()
 const { stickActive } = useGamepad()
 let stretchDelay: ReturnType<typeof setTimeout> | undefined
@@ -75,6 +78,11 @@ useTauriListen<FocusSnapshot>(LISTEN_KEY.FOCUS_CHANGED, ({ payload }) => {
 
   stretchDelay = setTimeout(() => live2d.playStretch(), 1_500)
   stretchInterval = setInterval(() => live2d.playStretch(), 30_000)
+})
+
+useTauriListen<MaintenanceActivePayload>(LISTEN_KEY.MAINTENANCE_ACTIVE, ({ payload }) => {
+  maintenance.value = payload.active ? payload : void 0
+  live2d.setMaintenanceActive(payload.active)
 })
 
 const debouncedResize = useDebounceFn(async () => {
@@ -228,6 +236,11 @@ function handleMouseMove(event: MouseEvent) {
       class="object-cover"
       :src="backgroundImagePath"
     >
+
+    <MaintenanceAnimation
+      v-if="maintenance"
+      :operation="maintenance.operation"
+    />
 
     <canvas id="live2dCanvas" />
 

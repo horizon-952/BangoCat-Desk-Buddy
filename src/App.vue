@@ -15,7 +15,7 @@ import { useFocusTimer } from './composables/useFocusTimer'
 import { useReminderScheduler } from './composables/useReminderScheduler'
 import { useTauriListen } from './composables/useTauriListen'
 import { useWindowState } from './composables/useWindowState'
-import { LANGUAGE, LISTEN_KEY, WINDOW_LABEL } from './constants'
+import { DYNAMIC_WINDOW_PREFIX, LANGUAGE, LISTEN_KEY, WINDOW_LABEL } from './constants'
 import { getAntdLocale } from './locales/index.ts'
 import { hideWindow, showWindow } from './plugins/window'
 import { useAppStore } from './stores/app'
@@ -25,6 +25,8 @@ import { useGeneralStore } from './stores/general'
 import { useModelStore } from './stores/model'
 import { useReminderStore } from './stores/reminder'
 import { useShortcutStore } from './stores/shortcut.ts'
+import { isWindows } from './utils/platform'
+import { prewarmScreenshotWindows } from './utils/screenshot'
 
 const appStore = useAppStore()
 const modelStore = useModelStore()
@@ -36,6 +38,8 @@ const focusStore = useFocusStore()
 const appWindow = getCurrentWebviewWindow()
 const auxiliaryWindow = appWindow.label === WINDOW_LABEL.REMINDER
   || appWindow.label === WINDOW_LABEL.QUICK_NOTE
+  || appWindow.label.startsWith(DYNAMIC_WINDOW_PREFIX.SCREENSHOT_CAPTURE)
+  || appWindow.label.startsWith(DYNAMIC_WINDOW_PREFIX.IMAGE_PIN)
 const auxiliaryReady = ref(false)
 const reminderScheduler = useReminderScheduler()
 const focusTimer = useFocusTimer()
@@ -60,11 +64,15 @@ onMounted(async () => {
   await generalStore.$tauri.start()
   await generalStore.init()
   await shortcutStore.$tauri.start()
+  shortcutStore.init()
   await reminderStore.$tauri.start()
   await focusStore.$tauri.start()
   await restoreState()
 
   if (appWindow.label === WINDOW_LABEL.MAIN) {
+    if (isWindows) {
+      void prewarmScreenshotWindows().catch(reason => error(String(reason)))
+    }
     await reminderScheduler.start()
     await focusTimer.start()
   }

@@ -4,18 +4,28 @@ mod utils;
 use core::{
     device::start_device_listening,
     gamepad::{start_gamepad_listing, stop_gamepad_listing},
-    prevent_default, setup,
+    maintenance::{
+        accelerate_user_processes, clean_cache_categories, close_user_processes,
+        list_user_processes, scan_cache_categories,
+    },
+    prevent_default,
+    screenshot::{
+        ScreenCaptureState, capture_screens, get_screen_capture, release_screen_captures,
+    },
+    setup,
 };
 use tauri::{Manager, WindowEvent, generate_handler};
 use tauri_plugin_autostart::MacosLauncher;
-use tauri_plugin_custom_window::{
-    MAIN_WINDOW_LABEL, PREFERENCE_WINDOW_LABEL, show_preference_window,
-};
+use tauri_plugin_custom_window::{MAIN_WINDOW_LABEL, PREFERENCE_WINDOW_LABEL};
+
+#[cfg(any(not(debug_assertions), target_os = "macos"))]
+use tauri_plugin_custom_window::show_preference_window;
 use utils::fs_extra::copy_dir;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default()
+        .manage(ScreenCaptureState::default())
         .setup(|app| {
             let app_handle = app.handle();
 
@@ -31,7 +41,15 @@ pub fn run() {
             copy_dir,
             start_device_listening,
             start_gamepad_listing,
-            stop_gamepad_listing
+            stop_gamepad_listing,
+            scan_cache_categories,
+            clean_cache_categories,
+            list_user_processes,
+            close_user_processes,
+            accelerate_user_processes,
+            capture_screens,
+            get_screen_capture,
+            release_screen_captures
         ])
         .plugin(tauri_plugin_admin_status::init())
         .plugin(tauri_plugin_custom_window::init())
@@ -40,12 +58,16 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_pinia::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(prevent_default::init())
-        .plugin(tauri_plugin_single_instance::init(
-            |app_handle, _argv, _cwd| {
-                show_preference_window(app_handle);
-            },
-        ))
+        .plugin(prevent_default::init());
+
+    #[cfg(not(debug_assertions))]
+    let builder = builder.plugin(tauri_plugin_single_instance::init(
+        |app_handle, _argv, _cwd| {
+            show_preference_window(app_handle);
+        },
+    ));
+
+    let app = builder
         .plugin(
             tauri_plugin_log::Builder::new()
                 .timezone_strategy(tauri_plugin_log::TimezoneStrategy::UseLocal)
@@ -65,6 +87,12 @@ pub fn run() {
         .plugin(tauri_plugin_locale::init())
         .on_window_event(|window, event| match event {
             WindowEvent::CloseRequested { api, .. } => {
+                if window.label().starts_with("screenshot-capture-")
+                    || window.label().starts_with("image-pin-")
+                {
+                    return;
+                }
+
                 let _ = window.hide();
 
                 api.prevent_close();

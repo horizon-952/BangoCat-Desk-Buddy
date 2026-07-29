@@ -1,6 +1,8 @@
+import { spawn } from 'node:child_process'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
-
+import process from 'node:process'
 import { chromium } from 'playwright-core'
 
 const root = path.resolve(import.meta.dirname, '..')
@@ -8,7 +10,9 @@ const output = path.resolve(root, '..', '..', 'work', 'qa', 'bongo-cat-desk-budd
 
 fs.mkdirSync(output, { recursive: true })
 
-const browser = await chromium.connectOverCDP('http://127.0.0.1:9223')
+const browser = await chromium.connectOverCDP(
+  process.env.BONGO_CDP_URL ?? 'http://127.0.0.1:9223',
+)
 const pages = browser.contexts().flatMap(context => context.pages())
 const main = pages.find(page => page.url().endsWith('/#/'))
 const preference = pages.find(page => page.url().includes('/#/preference'))
@@ -113,6 +117,12 @@ await emitEvent('device-changed', { kind: 'MouseRelease', value: 'Left' })
 
 const quickTitle = `QA 快速记录 ${Date.now()}`
 const dueTitle = `QA 弹窗提醒 ${Date.now()}`
+const qaProcessPath = path.join(os.tmpdir(), `bongo-qa-background-${process.pid}.exe`)
+fs.copyFileSync(process.execPath, qaProcessPath)
+const qaChild = spawn(qaProcessPath, ['-e', 'setInterval(() => {}, 1000)'], {
+  stdio: 'ignore',
+  windowsHide: true,
+})
 let adjustedWindow = false
 
 try {
@@ -124,19 +134,23 @@ try {
   await quickNote.getByPlaceholder('现在记下要做的事情', { exact: true }).fill(quickTitle)
   await quickNote.getByRole('button', { name: '添加提醒', exact: true }).click()
 
-  const quickShortcutRegistered = await preference.evaluate(async () => {
+  const shortcutRegistration = await preference.evaluate(async () => {
     const internals = (window as typeof window & {
       __TAURI_INTERNALS__: {
         invoke: (command: string, args: unknown) => Promise<boolean>
       }
     }).__TAURI_INTERNALS__
 
-    return await internals.invoke('plugin:global-shortcut|is_registered', {
-      shortcut: 'Control+Alt+R',
-    })
+    const isRegistered = (shortcut: string) => {
+      return internals.invoke('plugin:global-shortcut|is_registered', { shortcut })
+    }
+
+    const quickReminder = await isRegistered('Control+Alt+R')
+
+    return { quickReminder }
   })
 
-  if (!quickShortcutRegistered) errors.push('Quick reminder shortcut is not registered')
+  if (!shortcutRegistration.quickReminder) errors.push('Quick reminder shortcut is not registered')
 
   await emitEvent('open-reminders', null)
   await preference.getByText(quickTitle, { exact: true }).waitFor({ state: 'visible' })
@@ -166,6 +180,69 @@ try {
   await main.waitForTimeout(1_900)
   await main.screenshot({ path: path.join(output, 'focus-stretch.png') })
   await emitEvent('focus-command', { type: 'reset' })
+
+  await emitEvent('open-maintenance', null)
+  await preference.getByText('智能一键加速', { exact: true }).waitFor({ state: 'visible' })
+  await preference.getByText('用户临时文件', { exact: true }).waitFor({ state: 'visible', timeout: 60_000 })
+  await preference.screenshot({ path: path.join(output, 'maintenance-settings.png') })
+  await preference.getByText('C 盘缓存清理', { exact: true }).scrollIntoViewIfNeeded()
+  await preference.screenshot({ path: path.join(output, 'maintenance-cache-settings.png') })
+
+  const processAudit = await preference.evaluate(async (qaProcessPath) => {
+    const internals = (window as typeof window & {
+      __TAURI_INTERNALS__: {
+        invoke: (command: string, args?: unknown) => Promise<unknown>
+      }
+    }).__TAURI_INTERNALS__
+    const software = await internals.invoke('list_user_processes') as Array<{
+      id: string
+      name: string
+      executablePath: string
+      recommended: boolean
+    }>
+    const normalizedTestPath = qaProcessPath.toLowerCase()
+    const testSoftware = software.find(item => item.executablePath.toLowerCase() === normalizedTestPath)
+
+    return {
+      testSoftware,
+      systemPaths: software
+        .filter(item => item.executablePath.toLowerCase().startsWith('c:\\windows\\'))
+        .map(item => item.executablePath),
+      containsPet: software.some(item => item.name.toLowerCase().includes('bongo-cat')),
+    }
+  }, qaProcessPath)
+
+  if (!processAudit.testSoftware) errors.push('Dedicated QA background process was not listed')
+  if (processAudit.systemPaths.length) errors.push(`System processes were listed: ${processAudit.systemPaths.join(', ')}`)
+  if (processAudit.containsPet) errors.push('The pet process was listed as closable software')
+
+  await emitEvent('maintenance-active', { active: true, operation: 'close' })
+  await main.getByTestId('maintenance-brush').waitFor({ state: 'visible' })
+  await main.screenshot({ path: path.join(output, 'maintenance-brush.png') })
+  await main.waitForTimeout(500)
+  await main.screenshot({ path: path.join(output, 'maintenance-brush-sweep.png') })
+
+  if (processAudit.testSoftware) {
+    const closeResult = await preference.evaluate(async (softwareId) => {
+      const internals = (window as typeof window & {
+        __TAURI_INTERNALS__: {
+          invoke: (command: string, args: unknown) => Promise<unknown>
+        }
+      }).__TAURI_INTERNALS__
+
+      return await internals.invoke('close_user_processes', { softwareIds: [softwareId] }) as {
+        closedProcesses: number
+        failedProcesses: number
+      }
+    }, processAudit.testSoftware.id)
+
+    if (closeResult.closedProcesses !== 1 || closeResult.failedProcesses !== 0) {
+      errors.push(`Dedicated process close failed: ${JSON.stringify(closeResult)}`)
+    }
+  }
+
+  await emitEvent('maintenance-active', { active: false, operation: 'close' })
+  await main.getByTestId('maintenance-brush').waitFor({ state: 'detached' })
 
   await emitEvent('open-cat-settings', null)
   const sizeRow = preference.getByText('窗口尺寸', { exact: true })
@@ -213,6 +290,13 @@ try {
   await emitEvent('device-changed', { kind: 'KeyboardRelease', value: 'KeyA' })
   await emitEvent('device-changed', { kind: 'MouseRelease', value: 'Left' })
   await emitEvent('focus-command', { type: 'reset' })
+  await emitEvent('maintenance-active', { active: false, operation: 'close' })
+
+  if (qaChild.exitCode === null) {
+    qaChild.kill()
+    await new Promise(resolve => qaChild.once('exit', resolve))
+  }
+  fs.rmSync(qaProcessPath, { force: true })
 
   if (adjustedWindow) {
     await emitEvent('open-cat-settings', null)
